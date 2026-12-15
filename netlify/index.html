@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>신규 창업 영업 타겟 조회</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", "맑은 고딕", Roboto, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      line-height: 1.5;
+      padding-bottom: 88px;
+    }
+    .hidden { display: none !important; }
+    header {
+      background-color: #0f172a;
+      color: #ffffff;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    .header-inner {
+      max-width: 840px;
+      margin: 0 auto;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 34px; height: 34px; border-radius: 8px;
+      background: #03c75a; display: flex; align-items: center;
+      justify-content: center; font-size: 18px;
+    }
+    .brand-title { font-size: 16px; font-weight: 700; }
+    .brand-sub { font-size: 11px; color: #94a3b8; }
+    .header-actions { display: flex; align-items: center; gap: 6px; }
+    .hdr-btn {
+      background: #1e293b; color: #f8fafc;
+      border: 1px solid #334155; border-radius: 8px;
+      padding: 6px 11px; font-size: 12px; font-weight: 700;
+      cursor: pointer;
+    }
+    .hdr-btn.admin { background: #b45309; border-color: #d97706; }
+
+    /* 로그인 / 회원가입 전용 화면 */
+    .auth-wrap {
+      max-width: 420px;
+      margin: 36px auto;
+      padding: 0 16px;
+    }
+    .auth-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 24px 20px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06);
+    }
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+    }
+    .auth-tab {
+      border: none;
+      background: transparent;
+      padding: 9px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #64748b;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+    .auth-tab.active {
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+    .auth-field { margin-bottom: 12px; }
+    .auth-label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 5px; }
+    .device-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 11.5px;
+      color: #475569;
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+    .auth-msg {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      line-height: 1.45;
+    }
+    .auth-msg.err { background: #fff1f2; border: 1px solid #fecdd3; color: #be123c; }
+    .auth-msg.ok { background: #ecfdf5; border: 1px solid #a7f3d0; color: #047857; }
+
+    main {
+      max-width: 840px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .card-header-row {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .card-title { font-size: 14px; font-weight: 700; color: #1e293b; }
+    .input-box, .select-box {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: #ffffff;
+      color: #0f172a;
+      outline: none;
+    }
+    .input-box:focus, .select-box:focus {
+      border-color: #03c75a;
+      box-shadow: 0 0 0 3px rgba(3, 199, 90, 0.15);
+    }
+
+    /* 관리자 회원 승인 카드 */
+    .admin-user-row {
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 8px;
+      background: #f8fafc;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .admin-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn-mini {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-mini.approve { background: #03c75a; border-color: #03c75a; color: #fff; }
+    .btn-mini.revoke { background: #fff1f2; border-color: #fda4af; color: #be123c; }
+
+    /* 4대 업종 선택 그리드 */
+    .biz-type-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 680px) {
+      .biz-type-grid { grid-template-columns: repeat(2, 1fr); }
+      .biz-btn[data-biz="ALL"] { grid-column: span 2; }
+    }
+    .biz-btn {
+      padding: 9px 6px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #475569;
+      cursor: pointer;
+      text-align: center;
+    }
+    .biz-btn.active {
+      border: 2px solid #0f172a;
+      background: #0f172a;
+      color: #ffffff;
+    }
+
+    .preset-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .preset-btn {
+      background: #f8fafc; border: 1px solid #cbd5e1; color: #334155;
+      padding: 6px 10px; border-radius: 8px; font-size: 12px;
+      font-weight: 600; cursor: pointer;
+    }
+    .preset-btn:hover { background: #ecfdf5; border-color: #03c75a; color: #047857; }
+    .reset-link {
+      background: none; border: none; color: #64748b;
+      font-size: 12px; text-decoration: underline; cursor: pointer;
+    }
+    .region-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 640px) {
+      .region-grid { grid-template-columns: 1fr; }
+    }
+    .field-label {
+      display: block; font-size: 12px; font-weight: 700;
+      color: #334155; margin-bottom: 5px;
+    }
+    .field-sub { font-weight: 400; color: #94a3b8; }
+    .bottom-filter-row {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap;
+    }
+    .period-group { flex: 1; min-width: 240px; }
+    .period-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .period-btn {
+      padding: 10px; border-radius: 10px; font-size: 13px; font-weight: 700;
+      border: 1px solid #cbd5e1; background: #f8fafc; color: #475569; cursor: pointer;
+    }
+    .period-btn.active {
+      border: 2px solid #03c75a; background: #ecfdf5; color: #047857;
+    }
+    .date-range-text { font-size: 12px; color: #64748b; margin-top: 6px; }
+    .search-btn {
+      background: #03c75a; color: #ffffff; border: none;
+      padding: 12px 22px; border-radius: 12px; font-size: 14px;
+      font-weight: 700; cursor: pointer; min-width: 170px;
+    }
+    .search-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    @media (max-width: 640px) {
+      .search-btn { width: 100%; }
+    }
+
+    .result-toolbar {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 8px; padding: 0 4px;
+    }
+    .result-title-box { font-size: 14px; font-weight: 700; }
+    .count-highlight { color: #03c75a; font-size: 16px; }
+    .toolbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .hot-filter-label {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #fff7ed; border: 1px solid #fdba74; color: #c2410c;
+      padding: 6px 11px; border-radius: 8px; font-size: 12px;
+      font-weight: 700; cursor: pointer; user-select: none;
+    }
+    .hot-filter-label input { accent-color: #ea580c; width: 14px; height: 14px; }
+    .map-toggle-btn {
+      background: #ffffff; border: 1px solid #cbd5e1; color: #0f172a;
+      padding: 6px 12px; border-radius: 8px; font-size: 12px;
+      font-weight: 700; cursor: pointer;
+    }
+    .warn-banner {
+      background: #fffbeb; border: 1px solid #fde68a; color: #92400e;
+      border-radius: 12px; padding: 10px 14px; font-size: 12px;
+    }
+    .map-card {
+      background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px;
+      overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    #naverMapContainer { width: 100%; height: 380px; background: #e2e8f0; }
+    @media (max-width: 640px) { #naverMapContainer { height: 320px; } }
+    .map-footer-bar {
+      padding: 8px 14px; background: #f8fafc; border-top: 1px solid #e2e8f0;
+      font-size: 11px; color: #64748b; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px;
+    }
+    .naver-pin {
+      color: #ffffff; border: 2.5px solid #ffffff; border-radius: 50%;
+      width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 800; box-shadow: 0 2px 6px rgba(0,0,0,0.35); cursor: pointer;
+    }
+    .status-box {
+      background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px;
+      padding: 36px 20px; text-align: center;
+    }
+    .spinner {
+      width: 32px; height: 32px; border: 4px solid #03c75a;
+      border-top-color: transparent; border-radius: 50%;
+      margin: 0 auto 12px; animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .store-list { display: flex; flex-direction: column; gap: 12px; }
+    .store-card {
+      background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px;
+      padding: 16px; box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+    .store-card.hot-target { border: 1.5px solid #fdba74; }
+    .store-card.status-done { opacity: 0.62; background: #f8fafc; }
+    .store-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+    .badge-row { display: flex; align-items: center; gap: 5px; margin-bottom: 5px; flex-wrap: wrap; }
+    .badge-num { font-size: 11px; font-weight: 800; color: #fff; background: #0f172a; padding: 1px 7px; border-radius: 6px; }
+    .badge-cat-general { font-size: 11px; font-weight: 700; color: #047857; background: #ecfdf5; border: 1px solid #a7f3d0; padding: 1px 7px; border-radius: 6px; }
+    .badge-cat-cafe { font-size: 11px; font-weight: 700; color: #b45309; background: #fef3c7; border: 1px solid #fde68a; padding: 1px 7px; border-radius: 6px; }
+    .badge-cat-bakery { font-size: 11px; font-weight: 700; color: #9d174d; background: #fce7f3; border: 1px solid #fbcfe8; padding: 1px 7px; border-radius: 6px; }
+    .badge-cat-screen { font-size: 11px; font-weight: 700; color: #1d4ed8; background: #dbeafe; border: 1px solid #bfdbfe; padding: 1px 7px; border-radius: 6px; }
+    .badge-hot { font-size: 11px; font-weight: 800; color: #c2410c; background: #ffedd5; border: 1px solid #fdba74; padding: 1px 7px; border-radius: 6px; }
+    .pin-focus-btn { font-size: 11px; font-weight: 700; color: #0369a1; background: #f0f9ff; border: 1px solid #bae6fd; padding: 1px 8px; border-radius: 6px; cursor: pointer; }
+    .store-name { font-size: 17px; font-weight: 800; color: #0f172a; }
+    .perm-box { text-align: right; flex-shrink: 0; }
+    .perm-label { font-size: 11px; color: #94a3b8; }
+    .perm-date { font-size: 13px; font-weight: 700; color: #334155; background: #f1f5f9; padding: 4px 8px; border-radius: 8px; margin-top: 2px; }
+    .area-row { background: #f8fafc; border: 1px solid #f1f5f9; border-radius: 10px; padding: 8px 12px; margin-bottom: 10px; font-size: 13px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+    .area-label { color: #64748b; font-weight: 600; margin-right: 6px; }
+    .area-val { color: #0f172a; font-weight: 700; }
+    .area-tip { font-size: 11px; font-weight: 700; color: #ea580c; }
+    .addr-list { display: flex; flex-direction: column; gap: 7px; }
+    .addr-link { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 10px; text-decoration: none; color: #1e293b; background: #fff; }
+    .addr-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .addr-tag { font-size: 11px; font-weight: 700; background: #f1f5f9; color: #475569; padding: 2px 6px; border-radius: 5px; flex-shrink: 0; }
+    .addr-text { font-size: 13px; font-weight: 500; word-break: break-all; }
+    .nmap-badge { font-size: 11px; font-weight: 700; color: #047857; background: #ecfdf5; padding: 4px 8px; border-radius: 6px; flex-shrink: 0; }
+    .addr-empty { font-size: 12px; color: #94a3b8; padding: 2px 6px; }
+
+    .crm-box { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #e2e8f0; display: flex; flex-direction: column; gap: 7px; }
+    .crm-status-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .crm-label { font-size: 11px; font-weight: 700; color: #64748b; margin-right: 2px; }
+    .crm-chip { border: 1px solid #cbd5e1; background: #f8fafc; color: #475569; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; cursor: pointer; }
+    .crm-chip.active[data-st="미방문"] { background: #e2e8f0; border-color: #94a3b8; color: #1e293b; }
+    .crm-chip.active[data-st="명함전달"] { background: #dbeafe; border-color: #3b82f6; color: #1d4ed8; }
+    .crm-chip.active[data-st="상담중"] { background: #fef3c7; border-color: #f59e0b; color: #b45309; }
+    .crm-chip.active[data-st="계약완료"] { background: #dcfce7; border-color: #16a34a; color: #15803d; }
+    .crm-chip.active[data-st="제외"] { background: #fee2e2; border-color: #ef4444; color: #b91c1c; }
+    .crm-memo-input { width: 100%; padding: 7px 10px; font-size: 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc; color: #0f172a; outline: none; }
+
+    .footer-notice {
+      text-align: center;
+      font-size: 11px;
+      color: #64748b;
+      padding: 12px 8px 4px;
+      line-height: 1.5;
+    }
+
+    .scroll-top-btn {
+      position: fixed; left: 50%; bottom: 24px;
+      transform: translateX(-50%) translateY(16px);
+      background: rgba(15, 23, 42, 0.92); color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 999px;
+      padding: 9px 16px; font-size: 12.5px; font-weight: 800;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.22);
+      backdrop-filter: blur(6px); cursor: pointer; z-index: 9000;
+      opacity: 0; pointer-events: none; transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    .scroll-top-btn.show { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">🎯</div>
+        <div>
+          <div class="brand-title">신규 창업 영업 타겟 조회</div>
+          <div class="brand-sub">등록 기기 전용 · 실시간 인허가 연동</div>
+        </div>
+      </div>
+      <div id="headerUserActions" class="header-actions hidden">
+        <button id="adminToggleBtn" type="button" class="hdr-btn admin hidden">👑 회원 승인관리</button>
+        <button id="logoutBtn" type="button" class="hdr-btn">로그아웃</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 로그인 / 회원가입 화면 -->
+  <section id="authSection" class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" id="tabLogin" onclick="switchAuthMode('login')">로그인</button>
+        <button type="button" class="auth-tab" id="tabRegister" onclick="switchAuthMode('register')">회원가입 (기기등록)</button>
+      </div>
+
+      <div id="authMsgBox" class="auth-msg hidden"></div>
+
+      <form id="authForm" onsubmit="handleAuthSubmit(event)">
+        <div class="auth-field">
+          <label class="auth-label" for="authUsername">아이디</label>
+          <input id="authUsername" type="text" class="input-box" required placeholder="사용할 아이디 입력 (3자 이상)" autocomplete="username" />
+        </div>
+        <div class="auth-field">
+          <label class="auth-label" for="authPassword">비밀번호</label>
+          <input id="authPassword" type="password" class="input-box" required placeholder="비밀번호 입력 (4자 이상)" autocomplete="current-password" />
+        </div>
+        <div id="registerExtraField" class="auth-field hidden">
+          <label class="auth-label" for="authMemo">이름 / 소속 (관리자 확인용)</label>
+          <input id="authMemo" type="text" class="input-box" placeholder="예: 홍길동 (천안영업팀)" />
+        </div>
+
+        <div class="device-box">
+          📱 <b>단말기 1대 고정 인증 안내</b><br>
+          가입 시 현재 사용 중인 기기 식별코드가 자동 등록되며, 관리자 승인 후 <b>등록된 기기 1대</b>에서만 이용할 수 있습니다.<br>
+          <span style="color:#64748b;">기기코드: <code id="devicePreviewText"></code></span>
+        </div>
+
+        <button id="authSubmitBtn" type="submit" class="search-btn" style="width:100%;">로그인</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- 승인된 사용자 전용 메인 화면 -->
+  <main id="appMainSection" class="hidden">
+    <!-- 관리자 전용 회원 승인 패널 -->
+    <section id="adminPanel" class="card hidden" style="border:1.5px solid #f59e0b;">
+      <div class="card-header-row">
+        <span class="card-title">👑 관리자 전용 · 가입 회원 및 단말기 승인 관리</span>
+        <button type="button" class="btn-mini" onclick="loadAdminUsers()">새로고침</button>
+      </div>
+      <p style="font-size:12px; color:#64748b; margin-bottom:8px;">
+        승인 버튼을 누른 회원만 조회가 가능하며, 휴대폰 교체 시 [기기초기화]를 누르면 다음 로그인 기기로 재등록됩니다.
+      </p>
+      <div id="adminUserList"></div>
+    </section>
+
+    <!-- 검색 필터 카드 -->
+    <section class="card">
+      <label class="field-label" style="margin-bottom:7px;">타겟 업종 선택 (1~4순위)</label>
+      <div class="biz-type-grid">
+        <button type="button" class="biz-btn active" data-biz="ALL">🏢 전체 통합</button>
+        <button type="button" class="biz-btn" data-biz="GENERAL">🍽️ 일반음식점</button>
+        <button type="button" class="biz-btn" data-biz="CAFE">☕ 휴게(카페)</button>
+        <button type="button" class="biz-btn" data-biz="BAKERY">🥐 제과점</button>
+        <button type="button" class="biz-btn" data-biz="SCREEN">⛳ 스크린골프</button>
+      </div>
+
+      <div class="card-header-row">
+        <span class="card-title" style="font-size:12px; color:#64748b;">자주 찾는 지역 빠른 선택</span>
+        <button id="resetRegionBtn" type="button" class="reset-link">지역 초기화 (전국)</button>
+      </div>
+
+      <div class="preset-wrap">
+        <button type="button" class="preset-btn" data-sido="충청남도" data-sigungu="아산시" data-dong="">충남 아산시</button>
+        <button type="button" class="preset-btn" data-sido="충청남도" data-sigungu="천안시" data-dong="">충남 천안시</button>
+        <button type="button" class="preset-btn" data-sido="충청남도" data-sigungu="천안시 서북구" data-dong="불당동">천안 서북구 불당동</button>
+        <button type="button" class="preset-btn" data-sido="경기도" data-sigungu="평택시" data-dong="">경기도 평택시</button>
+        <button type="button" class="preset-btn" data-sido="경기도" data-sigungu="평택시" data-dong="고덕동">경기도 평택시 고덕동</button>
+      </div>
+
+      <div class="region-grid">
+        <div>
+          <label for="sidoSelect" class="field-label">1. 시 / 도</label>
+          <select id="sidoSelect" class="select-box">
+            <option value="">전국 전체</option>
+          </select>
+        </div>
+        <div>
+          <label for="sigunguSelect" class="field-label">2. 시 / 군 / 구 <span class="field-sub">(미선택 가능)</span></label>
+          <select id="sigunguSelect" class="select-box">
+            <option value="">전체 (시/군/구 미선택)</option>
+          </select>
+        </div>
+        <div>
+          <label for="dongInput" class="field-label">3. 읍 / 면 / 동 <span class="field-sub">(미선택 가능)</span></label>
+          <input id="dongInput" type="text" class="input-box" placeholder="예: 온천동, 불당동, 고덕동" />
+        </div>
+      </div>
+
+      <div class="bottom-filter-row">
+        <div class="period-group">
+          <label class="field-label">조회 시점 (인허가일자 기준)</label>
+          <div class="period-btns">
+            <button type="button" class="period-btn" data-days="3">최근 3일</button>
+            <button type="button" class="period-btn active" data-days="7">최근 7일</button>
+            <button type="button" class="period-btn" data-days="10">최근 10일</button>
+          </div>
+          <div id="dateRangeDisplay" class="date-range-text"></div>
+        </div>
+        <button id="searchBtn" type="button" class="search-btn">🔍 신규 매장 조회하기</button>
+      </div>
+    </section>
+
+    <div id="partialWarnBanner" class="warn-banner hidden"></div>
+
+    <div id="resultHeader" class="result-toolbar hidden">
+      <div class="result-title-box">
+        검색 결과 <span id="resultCount" class="count-highlight">0</span>건
+        <span id="appliedFilterBadge" style="font-size:12px; color:#64748b; font-weight:400;"></span>
+      </div>
+      <div class="toolbar-actions">
+        <label class="hot-filter-label">
+          <input type="checkbox" id="onlyLargeCheck" />
+          <span>🔥 15평↑ 유망만 보기</span>
+        </label>
+        <button id="toggleMapBtn" type="button" class="map-toggle-btn">🗺️ 네이버지도 접기</button>
+      </div>
+    </div>
+
+    <section id="mapCard" class="map-card hidden">
+      <div id="naverMapContainer"></div>
+      <div class="map-footer-bar">
+        <span id="mapPinSummary">지도에 표시된 매장: 0곳</span>
+        <span>🟢 일반음식점 · 🟠 휴게(카페) · 🩷 제과점 · 🔵 스크린</span>
+      </div>
+    </section>
+
+    <div id="loadingBox" class="status-box hidden">
+      <div class="spinner"></div>
+      <div style="font-size:14px; font-weight:700; color:#334155;">신규 인허가 데이터를 조회하고 있습니다...</div>
+      <div id="loadingSubText" style="font-size:12px; color:#94a3b8; margin-top:4px;">잠시만 기다려 주세요.</div>
+    </div>
+
+    <div id="messageBox" class="status-box hidden">
+      <div id="messageIcon" style="font-size:28px; margin-bottom:6px;">📭</div>
+      <div id="messageTitle" style="font-size:15px; font-weight:700; color:#1e293b; margin-bottom:6px;">조회 결과가 없습니다</div>
+      <div id="messageDesc" style="font-size:13px; color:#64748b; line-height:1.6;"></div>
+    </div>
+
+    <section id="resultsContainer" class="store-list"></section>
+
+    <footer class="footer-notice">
+      본 서비스는 정부 기관과 제휴하지 않은 민간 서비스이며, 행정안전부 공공데이터포털(data.go.kr)의 지방행정인허가 개방 데이터를 활용하여 정보를 제공합니다.
+    </footer>
+  </main>
+
+  <button type="button" id="scrollTopBtn" class="scroll-top-btn" onclick="scrollToTop()">▲ 맨 위로</button>
+
+  <script>
+    const REGIONS = {
+      "서울특별시": "강남구,강동구,강북구,강서구,관악구,광진구,구로구,금천구,노원구,도봉구,동대문구,동작구,마포구,서대문구,서초구,성동구,성북구,송파구,양천구,영등포구,용산구,은평구,종로구,중구,중랑구",
+      "경기도": "수원시,수원시 장안구,수원시 권선구,수원시 팔달구,수원시 영통구,성남시,성남시 수정구,성남시 중원구,성남시 분당구,의정부시,안양시,안양시 만안구,안양시 동안구,부천시,광명시,평택시,동두천시,안산시,안산시 상록구,안산시 단원구,고양시,고양시 덕양구,고양시 일산동구,고양시 일산서구,과천시,구리시,남양주시,오산시,시흥시,군포시,의왕시,하남시,용인시,용인시 처인구,용인시 기흥구,용인시 수지구,파주시,이천시,안성시,김포시,화성시,광주시,양주시,포천시,여주시,연천군,가평군,양평군",
+      "인천광역시": "중구,동구,미추홀구,연수구,남동구,부평구,계양구,서구,강화군,옹진군",
+      "충청남도": "천안시,천안시 동남구,천안시 서북구,공주시,보령시,아산시,서산시,논산시,계룡시,당진시,금산군,부여군,서천군,청양군,홍성군,예산군,태안군",
+      "충청북도": "청주시,청주시 상당구,청주시 서원구,청주시 흥덕구,청주시 청원구,충주시,제천시,보은군,옥천군,영동군,증평군,진천군,괴산군,음성군,단양군",
+      "대전광역시": "동구,중구,서구,유성구,대덕구",
+      "세종특별자치시": "세종특별자치시",
+      "강원특별자치도": "춘천시,원주시,강릉시,동해시,태백시,속초시,삼척시,홍천군,횡성군,영월군,평창군,정선군,철원군,화천군,양구군,인제군,고성군,양양군",
+      "부산광역시": "중구,서구,동구,영도구,부산진구,동래구,남구,북구,해운대구,사하구,금정구,강서구,연제구,수영구,사상구,기장군",
+      "대구광역시": "중구,동구,서구,남구,북구,수성구,달서구,달성군,군위군",
+      "울산광역시": "중구,남구,동구,북구,울주군",
+      "경상남도": "창원시,창원시 의창구,창원시 성산구,창원시 마산합포구,창원시 마산회원구,창원시 진해구,진주시,통영시,사천시,김해시,밀양시,거제시,양산시,의령군,함안군,창녕군,고성군,남해군,하동군,산청군,함양군,거창군,합천군",
+      "경상북도": "포항시,포항시 남구,포항시 북구,경주시,김천시,안동시,구미시,영주시,영천시,상주시,문경시,경산시,의성군,청송군,영양군,영덕군,청도군,고령군,성주군,칠곡군,예천군,봉화군,울진군,울릉군",
+      "광주광역시": "동구,서구,남구,북구,광산구",
+      "전북특별자치도": "전주시,전주시 완산구,전주시 덕진구,군산시,익산시,정읍시,남원시,김제시,완주군,진안군,무주군,장수군,임실군,순창군,고창군,부안군",
+      "전라남도": "목포시,여수시,순천시,나주시,광양시,담양군,곡성군,구례군,고흥군,보성군,화순군,장흥군,강진군,해남군,영암군,무안군,함평군,영광군,장성군,완도군,진도군,신안군",
+      "제주특별자치도": "제주시,서귀포시"
+    };
+
+    const SIDO_ALIASES = {
+      "서울특별시": ["서울특별시","서울시","서울"],
+      "경기도": ["경기도","경기"],
+      "인천광역시": ["인천광역시","인천시","인천"],
+      "충청남도": ["충청남도","충남"],
+      "충청북도": ["충청북도","충북"],
+      "대전광역시": ["대전광역시","대전시","대전"],
+      "세종특별자치시": ["세종특별자치시","세종시","세종"],
+      "강원특별자치도": ["강원특별자치도","강원도","강원"],
+      "부산광역시": ["부산광역시","부산시","부산"],
+      "대구광역시": ["대구광역시","대구시","대구"],
+      "울산광역시": ["울산광역시","울산시","울산"],
+      "경상남도": ["경상남도","경남"],
+      "경상북도": ["경상북도","경북"],
+      "광주광역시": ["광주광역시","광주시","광주"],
+      "전북특별자치도": ["전북특별자치도","전라북도","전북"],
+      "전라남도": ["전라남도","전남"],
+      "제주특별자치도": ["제주특별자치도","제주도","제주"]
+    };
+
+    const BIZ_META = {
+      GENERAL: { id: 'GENERAL', label: '일반음식점', badgeClass: 'badge-cat-general', pinColor: '#03c75a' },
+      CAFE: { id: 'CAFE', label: '휴게음식점(카페)', badgeClass: 'badge-cat-cafe', pinColor: '#d97706' },
+      BAKERY: { id: 'BAKERY', label: '제과점영업', badgeClass: 'badge-cat-bakery', pinColor: '#db2777' },
+      SCREEN: { id: 'SCREEN', label: '스크린골프·가상체육', badgeClass: 'badge-cat-screen', pinColor: '#2563eb' }
+    };
+
+    const DEVICE_KEY = 'storefinder_device_uuid_v1';
+    const SESSION_KEY = 'storefinder_session_v1';
+    const STORAGE_KEY_CRM = 'store_sales_crm_v1';
+
+    let authMode = 'login';
+    let sessionData = null;
+    let selectedBiz = 'ALL';
+    let selectedDays = 7;
+    let lastEnrichedList = [];
+    let lastRegionLabel = '전국';
+    let lastDateRange = { startStr: '', endStr: '' };
+
+    let naverMap = null;
+    let naverMarkers = [];
+    let naverInfoWindows = [];
+    let markersByIndex = {};
+    let naverSdkPromise = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    // 단말기 고유 ID 생성 및 영구 보관
+    function getOrCreateDeviceId() {
+      let id = localStorage.getItem(DEVICE_KEY);
+      if (!id) {
+        id = 'DEV-' + (crypto.randomUUID ? crypto.randomUUID() : (Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10))).toUpperCase();
+        localStorage.setItem(DEVICE_KEY, id);
+      }
+      return id;
+    }
+
+    function getDeviceSummary() {
+      const ua = navigator.userAgent;
+      let os = 'PC';
+      if (/Android/i.test(ua)) os = 'Android';
+      else if (/iPhone|iPad/i.test(ua)) os = 'iOS';
+      else if (/Windows/i.test(ua)) os = 'Windows';
+      else if (/Mac/i.test(ua)) os = 'Mac';
+      return `${os} (${screen.width}x${screen.height})`;
+    }
+
+    function switchAuthMode(mode) {
+      authMode = mode;
+      $('tabLogin').classList.toggle('active', mode === 'login');
+      $('tabRegister').classList.toggle('active', mode === 'register');
+      $('registerExtraField').classList.toggle('hidden', mode === 'login');
+      $('authSubmitBtn').textContent = mode === 'login' ? '로그인' : '회원가입 및 현재 단말기 등록';
+      $('authMsgBox').classList.add('hidden');
+    }
+
+    function showAuthMsg(text, isOk = false) {
+      const box = $('authMsgBox');
+      box.textContent = text;
+      box.className = `auth-msg ${isOk ? 'ok' : 'err'}`;
+      box.classList.remove('hidden');
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      const username = $('authUsername').value.trim();
+      const password = $('authPassword').value.trim();
+      const userMemo = $('authMemo').value.trim();
+      const deviceId = getOrCreateDeviceId();
+      const deviceInfo = getDeviceSummary();
+
+      $('authSubmitBtn').disabled = true;
+      $('authMsgBox').classList.add('hidden');
+
+      try {
+        const res = await fetch('/.netlify/functions/auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: authMode,
+            username,
+            password,
+            userMemo,
+            deviceId,
+            deviceInfo
+          })
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          showAuthMsg(data.error || '처리에 실패했습니다.', false);
+          return;
+        }
+
+        if (authMode === 'register') {
+          switchAuthMode('login');
+          showAuthMsg(data.message, true);
+          return;
+        }
+
+        // 로그인 성공
+        sessionData = data;
+        localStorage.setItem(SESSION_KEY, JSON.stringify(data));
+        enterApp(data);
+      } catch (err) {
+        showAuthMsg('서버 연결에 실패했습니다. 네트워크 상태를 확인해 주세요.', false);
+      } finally {
+        $('authSubmitBtn').disabled = false;
+      }
+    }
+
+    function enterApp(data) {
+      $('authSection').classList.add('hidden');
+      $('appMainSection').classList.remove('hidden');
+      $('headerUserActions').classList.remove('hidden');
+
+      if (data.user?.isAdmin) {
+        $('adminToggleBtn').classList.remove('hidden');
+      } else {
+        $('adminToggleBtn').classList.add('hidden');
+        $('adminPanel').classList.add('hidden');
+      }
+
+      if (data.naverClientId) {
+        loadNaverMapSdk(data.naverClientId).catch(() => {});
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem(SESSION_KEY);
+      sessionData = null;
+      $('appMainSection').classList.add('hidden');
+      $('headerUserActions').classList.add('hidden');
+      $('authSection').classList.remove('hidden');
+      $('authPassword').value = '';
+    }
+
+    async function loadAdminUsers() {
+      if (!sessionData?.token) return;
+      const listEl = $('adminUserList');
+      listEl.innerHTML = '<div style="font-size:12px; color:#64748b;">회원 목록 불러오는 중...</div>';
+
+      const res = await fetch('/.netlify/functions/auth', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${sessionData.token}`
+        },
+        body: JSON.stringify({ action: 'admin_list' })
+      });
+      const data = await res.json();
+      const users = data.users || [];
+
+      listEl.innerHTML = users.map(u => `
+        <div class="admin-user-row">
+          <div style="font-size:12.5px;">
+            <div>
+              <strong>${esc(u.username)}</strong>
+              ${u.user_memo ? `<span style="color:#475569;">(${esc(u.user_memo)})</span>` : ''}
+              ${u.is_admin ? '<span style="background:#fef3c7; color:#b45309; font-size:11px; font-weight:800; padding:1px 6px; border-radius:5px;">관리자</span>' : ''}
+              ${u.is_approved
+                ? '<span style="background:#dcfce7; color:#15803d; font-size:11px; font-weight:800; padding:1px 6px; border-radius:5px;">승인됨</span>'
+                : '<span style="background:#fee2e2; color:#b91c1c; font-size:11px; font-weight:800; padding:1px 6px; border-radius:5px;">승인대기</span>'}
+            </div>
+            <div style="font-size:11px; color:#64748b; margin-top:2px;">
+              기기: ${esc(u.device_info || '미등록')} · <code>${esc((u.device_id || '초기화됨').slice(0, 14))}</code>
+            </div>
+          </div>
+          ${u.is_admin ? '' : `
+            <div class="admin-actions">
+              ${u.is_approved
+                ? `<button type="button" class="btn-mini revoke" onclick="adminAction('admin_toggle_approve', '${u.id}', false)">승인해제</button>`
+                : `<button type="button" class="btn-mini approve" onclick="adminAction('admin_toggle_approve', '${u.id}', true)">✅ 승인하기</button>`}
+              <button type="button" class="btn-mini" onclick="adminAction('admin_reset_device', '${u.id}')">기기초기화</button>
+              <button type="button" class="btn-mini revoke" onclick="adminAction('admin_delete_user', '${u.id}')">삭제</button>
+            </div>
+          `}
+        </div>
+      `).join('');
+    }
+
+    async function adminAction(action, userId, approve = false) {
+      if (action === 'admin_delete_user' && !confirm('해당 회원을 삭제할까요?')) return;
+      if (action === 'admin_reset_device' && !confirm('등록된 단말기를 초기화할까요? 다음 로그인하는 1대의 기기로 재등록됩니다.')) return;
+
+      await fetch('/.netlify/functions/auth', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${sessionData.token}`
+        },
+        body: JSON.stringify({ action, userId, approve })
+      });
+      loadAdminUsers();
+    }
+
+    function getCrmData() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY_CRM) || '{}'); } catch (e) { return {}; }
+    }
+
+    function saveCrmEntry(storeKey, patch) {
+      const all = getCrmData();
+      all[storeKey] = { ...(all[storeKey] || { status: '미방문', memo: '' }), ...patch };
+      localStorage.setItem(STORAGE_KEY_CRM, JSON.stringify(all));
+    }
+
+    function init() {
+      const devId = getOrCreateDeviceId();
+      $('devicePreviewText').textContent = devId.slice(0, 16) + '...';
+
+      Object.keys(REGIONS).forEach(sido => {
+        const opt = document.createElement('option');
+        opt.value = sido;
+        opt.textContent = sido;
+        $('sidoSelect').appendChild(opt);
+      });
+
+      const savedSession = localStorage.getItem(SESSION_KEY);
+      if (savedSession) {
+        try {
+          sessionData = JSON.parse(savedSession);
+          enterApp(sessionData);
+        } catch (e) {}
+      }
+
+      updateDateRangeText();
+      bindEvents();
+      updateScrollTopBtn();
+    }
+
+    function loadNaverMapSdk(clientId) {
+      if (window.naver && window.naver.maps) return Promise.resolve();
+      if (naverSdkPromise) return naverSdkPromise;
+
+      naverSdkPromise = new Promise((resolve, reject) => {
+        window.navermap_authFailure = function() {
+          naverSdkPromise = null;
+          reject(new Error('네이버 지도 인증에 실패했습니다. 네이버 클라우드 콘솔의 Web 서비스 URL 등록 여부를 확인해 주세요.'));
+        };
+        const script = document.createElement('script');
+        script.src = `https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=${encodeURIComponent(clientId)}`;
+        script.async = true;
+        script.onload = () => (window.naver && window.naver.maps) ? resolve() : reject(new Error('지도 로드 실패'));
+        script.onerror = () => reject(new Error('네이버 지도 API 서버 연결 실패'));
+        document.head.appendChild(script);
+      });
+      return naverSdkPromise;
+    }
+
+    function populateSigungu(sido, target = '') {
+      const sel = $('sigunguSelect');
+      sel.innerHTML = '<option value="">전체 (시/군/구 미선택)</option>';
+      if (sido && REGIONS[sido]) {
+        REGIONS[sido].split(',').forEach(sg => {
+          const opt = document.createElement('option');
+          opt.value = sg;
+          opt.textContent = sg;
+          sel.appendChild(opt);
+        });
+      }
+      if (target) sel.value = target;
+    }
+
+    function getDateBounds(days) {
+      const today = new Date();
+      const start = new Date();
+      start.setDate(today.getDate() - days);
+      const fmt = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      return {
+        startStr: fmt(start),
+        endStr: fmt(today),
+        startNum: Number(fmt(start).replace(/-/g, '')),
+        endNum: Number(fmt(today).replace(/-/g, ''))
+      };
+    }
+
+    function updateDateRangeText() {
+      const { startStr, endStr } = getDateBounds(selectedDays);
+      $('dateRangeDisplay').textContent = `조회 기준일: ${startStr} ~ ${endStr} (최근 ${selectedDays}일 이내 인허가)`;
+    }
+
+    function bindEvents() {
+      $('logoutBtn').onclick = logout;
+      $('adminToggleBtn').onclick = () => {
+        const isHidden = $('adminPanel').classList.toggle('hidden');
+        if (!isHidden) loadAdminUsers();
+      };
+
+      document.querySelectorAll('.biz-btn').forEach(btn => {
+        btn.onclick = () => {
+          selectedBiz = btn.dataset.biz;
+          document.querySelectorAll('.biz-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+        };
+      });
+
+      $('sidoSelect').onchange = (e) => populateSigungu(e.target.value);
+      $('resetRegionBtn').onclick = () => { $('sidoSelect').value = ''; populateSigungu(''); $('dongInput').value = ''; };
+
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.onclick = () => {
+          const { sido, sigungu, dong } = btn.dataset;
+          $('sidoSelect').value = sido;
+          populateSigungu(sido, sigungu);
+          $('dongInput').value = dong || '';
+        };
+      });
+
+      document.querySelectorAll('.period-btn').forEach(btn => {
+        btn.onclick = () => {
+          selectedDays = Number(btn.dataset.days);
+          document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          updateDateRangeText();
+        };
+      });
+
+      $('onlyLargeCheck').onchange = () => applyDisplayFilter();
+
+      $('toggleMapBtn').onclick = () => {
+        const card = $('mapCard');
+        const isHidden = card.classList.toggle('hidden');
+        $('toggleMapBtn').textContent = isHidden ? '🗺️ 네이버지도 펼치기' : '🗺️ 네이버지도 접기';
+        if (!isHidden && naverMap) setTimeout(() => window.naver.maps.Event.trigger(naverMap, 'resize'), 100);
+      };
+
+      $('dongInput').onkeydown = (e) => { if (e.key === 'Enter') fetchStores(); };
+      $('searchBtn').onclick = fetchStores;
+    }
+
+    function epsg5174ToWgs84(x, y) {
+      let easting = Number(x);
+      let northing = Number(y);
+      if (isNaN(easting) || isNaN(northing) || easting <= 0 || northing <= 0) return null;
+      if (easting > 380000 && northing < 380000) { const tmp = easting; easting = northing; northing = tmp; }
+
+      const D2R = Math.PI / 180, R2D = 180 / Math.PI;
+      const a = 6377397.155, f = 1 / 299.1528128;
+      const e2 = 2 * f - f * f, ep2 = e2 / (1 - e2);
+      const lat0 = 38.0 * D2R, lon0 = 127.0028902777778 * D2R, x0 = 200000.0, y0 = 500000.0, k0 = 1.0;
+
+      const M0 = a * ((1 - e2/4 - 3*e2*e2/64 - 5*e2*e2*e2/256)*lat0 - (3*e2/8 + 3*e2*e2/32 + 45*e2*e2*e2/1024)*Math.sin(2*lat0) + (15*e2*e2/256 + 45*e2*e2*e2/1024)*Math.sin(4*lat0) - (35*e2*e2*e2/3072)*Math.sin(6*lat0));
+      const M = M0 + (northing - y0) / k0;
+      const mu = M / (a * (1 - e2/4 - 3*e2*e2/64 - 5*e2*e2*e2/256));
+      const e1 = (1 - Math.sqrt(1 - e2)) / (1 + Math.sqrt(1 - e2));
+      const phi1 = mu + (3*e1/2 - 27*Math.pow(e1,3)/32)*Math.sin(2*mu) + (21*e1*e1/16 - 55*Math.pow(e1,4)/32)*Math.sin(4*mu) + (151*Math.pow(e1,3)/96)*Math.sin(6*mu) + (1097*Math.pow(e1,4)/512)*Math.sin(8*mu);
+
+      const sinP1 = Math.sin(phi1), cosP1 = Math.cos(phi1), tanP1 = Math.tan(phi1);
+      const N1 = a / Math.sqrt(1 - e2*sinP1*sinP1), T1 = tanP1*tanP1, C1 = ep2*cosP1*cosP1;
+      const R1 = a * (1 - e2) / Math.pow(1 - e2*sinP1*sinP1, 1.5), D = (easting - x0) / (N1*k0);
+
+      const latB = phi1 - (N1*tanP1/R1) * (D*D/2 - (5 + 3*T1 + 10*C1 - 4*C1*C1 - 9*ep2)*Math.pow(D,4)/24 + (61 + 90*T1 + 298*C1 + 45*T1*T1 - 252*ep2 - 3*C1*C1)*Math.pow(D,6)/720);
+      const lonB = lon0 + (D - (1 + 2*T1 + C1)*Math.pow(D,3)/6 + (5 - 2*C1 + 28*T1 - 3*C1*C1 + 8*ep2 + 24*T1*T1)*Math.pow(D,5)/120) / cosP1;
+
+      const dx = -145.907, dy = 505.034, dz = 685.756, da = 739.845, df = 0.000010037483, b_a = 1 - f;
+      const sinLat = Math.sin(latB), cosLat = Math.cos(latB), sinLon = Math.sin(lonB), cosLon = Math.cos(lonB);
+      const Rm = a * (1 - e2) / Math.pow(1 - e2*sinLat*sinLat, 1.5), Rn = a / Math.sqrt(1 - e2*sinLat*sinLat);
+
+      const dLat = (-dx*sinLat*cosLon - dy*sinLat*sinLon + dz*cosLat + da*(Rn*e2*sinLat*cosLat)/a + df*(Rm/b_a + Rn*b_a)*sinLat*cosLat) / Rm;
+      const dLon = (-dx*sinLon + dy*cosLon) / (Rn*cosLat);
+
+      const lat = (latB + dLat) * R2D, lng = (lonB + dLon) * R2D;
+      if (lat < 32 || lat > 40 || lng < 123 || lng > 133) return null;
+      return { lat, lng };
+    }
+
+    function extractCoords(item) {
+      const rawX = getVal(item, ['CRD_INFO_X', 'crdInfoX', 'crd_info_x', 'X', 'x', 'LOC_X']);
+      const rawY = getVal(item, ['CRD_INFO_Y', 'crdInfoY', 'crd_info_y', 'Y', 'y', 'LOC_Y']);
+      if (rawX && rawY) { const res = epsg5174ToWgs84(rawX, rawY); if (res) return res; }
+      let foundX = null, foundY = null;
+      for (const k of Object.keys(item)) {
+        if (/(INFO_X|LOC_X|^X)$/i.test(k)) foundX = item[k];
+        if (/(INFO_Y|LOC_Y|^Y)$/i.test(k)) foundY = item[k];
+      }
+      if (foundX && foundY) return epsg5174ToWgs84(foundX, foundY);
+      return null;
+    }
+
+    async function fetchStores() {
+      if (!sessionData?.token) return logout();
+
+      const sido = $('sidoSelect').value.trim();
+      const sigungu = $('sigunguSelect').value.trim();
+      const dong = $('dongInput').value.trim();
+      const { startStr, endStr, startNum, endNum } = getDateBounds(selectedDays);
+
+      $('resultHeader').classList.add('hidden');
+      $('partialWarnBanner').classList.add('hidden');
+      $('mapCard').classList.add('hidden');
+      $('messageBox').classList.add('hidden');
+      $('resultsContainer').innerHTML = '';
+      $('loadingBox').classList.remove('hidden');
+      $('searchBtn').disabled = true;
+
+      try {
+        const addrKeyword = [sido, sigungu, dong].filter(Boolean).join(' ');
+        const serverKeyword = [sido, sigungu].filter(Boolean).join(' ');
+        const bizIds = selectedBiz === 'ALL' ? ['GENERAL', 'CAFE', 'BAKERY', 'SCREEN'] : [selectedBiz];
+
+        $('loadingSubText').textContent = `${addrKeyword || '전국'} 지역 신규 인허가 조회 중...`;
+
+        const res = await fetch('/.netlify/functions/search', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${sessionData.token}`
+          },
+          body: JSON.stringify({
+            deviceId: getOrCreateDeviceId(),
+            bizIds,
+            startNum,
+            serverKeyword
+          })
+        });
+
+        const data = await res.json();
+        if (res.status === 401 || res.status === 403) {
+          alert(data.error || '인증이 만료되었거나 허용되지 않은 단말기입니다.');
+          return logout();
+        }
+        if (!res.ok) throw new Error(data.error || '서버 조회 실패');
+
+        let allItems = [];
+        Object.entries(data.results || {}).forEach(([bizId, list]) => {
+          const meta = BIZ_META[bizId];
+          (list || []).forEach(it => allItems.push({ ...it, _source: meta }));
+        });
+
+        const errEntries = Object.entries(data.errors || {});
+        if (errEntries.length > 0) {
+          const labels = errEntries.map(([id, msg]) => `${BIZ_META[id]?.label || id}(${msg})`).join(', ');
+          $('partialWarnBanner').innerHTML = `⚠️ <b>일부 업종 제외됨:</b> ${esc(labels)}`;
+          $('partialWarnBanner').classList.remove('hidden');
+        }
+
+        const filtered = allItems.filter(item => {
+          const rawDate = String(getVal(item, ['LCPMT_YMD', 'lcpmtYmd', 'lcpmt_ymd', 'APVPERMYMD', 'apvPermYmd'])).replace(/[^0-9]/g, '');
+          if (rawDate.length >= 8) {
+            const dNum = Number(rawDate.slice(0, 8));
+            if (dNum < startNum || dNum > endNum) return false;
+          }
+          const road = String(getVal(item, ['ROAD_NM_ADDR', 'roadNmAddr', 'road_nm_addr', 'RDNWHLADDR', 'rdnWhlAddr']));
+          const jibun = String(getVal(item, ['LOTNO_ADDR', 'lotnoAddr', 'lotno_addr', 'SITEWHLADDR', 'siteWhlAddr']));
+          const full = `${road} ${jibun}`;
+
+          if (sido) {
+            const aliases = SIDO_ALIASES[sido] || [sido];
+            if (!aliases.some(a => full.includes(a))) return false;
+          }
+          if (sigungu && !sigungu.split(' ').every(p => full.includes(p))) return false;
+          if (dong && !full.includes(dong)) return false;
+          return true;
+        });
+
+        filtered.sort((a, b) => {
+          const da = String(getVal(a, ['LCPMT_YMD', 'lcpmtYmd', 'lcpmt_ymd', 'APVPERMYMD'])).replace(/[^0-9]/g, '');
+          const db = String(getVal(b, ['LCPMT_YMD', 'lcpmtYmd', 'lcpmt_ymd', 'APVPERMYMD'])).replace(/[^0-9]/g, '');
+          return db.localeCompare(da);
+        });
+
+        lastRegionLabel = addrKeyword || '전국';
+        lastDateRange = { startStr, endStr };
+
+        lastEnrichedList = filtered.map((item) => {
+          const src = item._source;
+          const name = String(getVal(item, ['BPLC_NM', 'bplcNm', 'bplc_nm', 'BPLCNM']) || '상호명 미기재').trim();
+          const road = String(getVal(item, ['ROAD_NM_ADDR', 'roadNmAddr', 'road_nm_addr', 'RDNWHLADDR', 'rdnWhlAddr']) || '').trim();
+          const jibun = String(getVal(item, ['LOTNO_ADDR', 'lotnoAddr', 'lotno_addr', 'SITEWHLADDR', 'siteWhlAddr']) || '').trim();
+          const rawDate = String(getVal(item, ['LCPMT_YMD', 'lcpmtYmd', 'lcpmt_ymd', 'APVPERMYMD', 'apvPermYmd'])).replace(/[^0-9]/g, '');
+          const rawArea = extractArea(item);
+
+          const dateFmt = rawDate.length >= 8 ? `${rawDate.slice(0,4)}-${rawDate.slice(4,6)}-${rawDate.slice(6,8)}` : (rawDate || '일자 미상');
+          const pyeong = (!isNaN(rawArea) && rawArea > 0) ? Number((rawArea * 0.3025).toFixed(1)) : 0;
+          const areaFmt = pyeong > 0 ? `약 ${pyeong.toFixed(1)}평 (${rawArea.toFixed(1)}㎡)` : '면적 정보 없음';
+          const isLarge = pyeong >= 15;
+          const coords = extractCoords(item);
+          const storeKey = `${src.id}_${name}_${rawDate}_${road || jibun}`;
+
+          return { storeKey, source: src, name, road, jibun, dateFmt, pyeong, areaFmt, isLarge, coords };
+        });
+
+        await applyDisplayFilter();
+      } catch (err) {
+        showMessage('⚠️', '데이터 조회 중 문제가 발생했습니다', esc(err.message));
+      } finally {
+        $('loadingBox').classList.add('hidden');
+        $('searchBtn').disabled = false;
+      }
+    }
+
+    async function applyDisplayFilter() {
+      const onlyLarge = $('onlyLargeCheck').checked;
+      const visibleList = (onlyLarge ? lastEnrichedList.filter(s => s.isLarge) : lastEnrichedList)
+        .map((item, idx) => ({ ...item, index: idx + 1 }));
+
+      $('resultHeader').classList.remove('hidden');
+      $('resultCount').textContent = visibleList.length.toLocaleString();
+      $('appliedFilterBadge').textContent = `(${lastRegionLabel} · 최근 ${selectedDays}일${onlyLarge ? ' · 15평↑만' : ''})`;
+      $('resultsContainer').innerHTML = '';
+      $('messageBox').classList.add('hidden');
+
+      if (visibleList.length === 0) {
+        $('mapCard').classList.add('hidden');
+        showMessage('📭', '조건에 맞는 신규 창업 매장이 없습니다',
+          `<strong>${lastRegionLabel}</strong> 지역의 최근 ${selectedDays}일(${lastDateRange.startStr} ~ ${lastDateRange.endStr}) 이내 조건에 해당하는 매장이 없습니다.`);
+        return;
+      }
+
+      await renderNaverMap(visibleList);
+      renderStoreCards(visibleList);
+    }
+
+    function getVal(obj, keys) {
+      if (!obj) return '';
+      for (const k of keys) {
+        if (obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim() !== '') return obj[k];
+      }
+      return '';
+    }
+
+    function extractArea(item) {
+      const knownKeys = ['LCTN_AR', 'lctnAr', 'lctn_ar', 'SITE_AREA', 'siteArea', 'site_area', 'SITEAREA', 'TOT_AR', 'totAr', 'tot_ar', 'FCLT_AR', 'fcltAr', 'fclt_ar', 'SITE_AR', 'siteAr', 'site_ar'];
+      let val = parseFloat(getVal(item, knownKeys));
+      if (!isNaN(val) && val > 0) return val;
+      for (const k of Object.keys(item)) {
+        if (/(AR|AREA)$/i.test(k) && !/YMD|DT|CD|NO|TEL|ZIP/i.test(k)) {
+          const num = parseFloat(item[k]);
+          if (!isNaN(num) && num > 0) return num;
+        }
+      }
+      return NaN;
+    }
+
+    async function renderNaverMap(visibleList) {
+      const naverClientId = sessionData?.naverClientId || '';
+      const mapEl = $('naverMapContainer');
+      if (!naverClientId) return;
+
+      try {
+        await loadNaverMapSdk(naverClientId);
+      } catch (err) {
+        $('mapCard').classList.remove('hidden');
+        mapEl.innerHTML = `<div style="padding:24px; text-align:center; color:#be123c; font-size:13px;">${esc(err.message)}</div>`;
+        return;
+      }
+
+      $('mapCard').classList.remove('hidden');
+      $('toggleMapBtn').textContent = '🗺️ 네이버지도 접기';
+
+      naverMarkers.forEach(m => m.setMap(null));
+      naverInfoWindows.forEach(iw => iw.close());
+      naverMarkers = [];
+      naverInfoWindows = [];
+      markersByIndex = {};
+
+      if (!naverMap) {
+        mapEl.innerHTML = '';
+        naverMap = new naver.maps.Map('naverMapContainer', {
+          center: new naver.maps.LatLng(36.789, 127.002),
+          zoom: 13,
+          zoomControl: true,
+          zoomControlOptions: { position: naver.maps.Position.TOP_RIGHT }
+        });
+      }
+
+      const bounds = new naver.maps.LatLngBounds();
+      let validCount = 0;
+
+      visibleList.forEach(store => {
+        if (!store.coords) return;
+        const pos = new naver.maps.LatLng(store.coords.lat, store.coords.lng);
+        bounds.extend(pos);
+        validCount++;
+
+        const marker = new naver.maps.Marker({
+          position: pos,
+          map: naverMap,
+          icon: {
+            content: `<div class="naver-pin" style="background:${store.source.pinColor};">${store.index}</div>`,
+            size: new naver.maps.Size(28, 28),
+            anchor: new naver.maps.Point(14, 14)
+          }
+        });
+
+        const targetAddr = store.road || store.jibun;
+        const encAddr = encodeURIComponent(targetAddr);
+        const infoHtml = `
+          <div style="padding:12px 14px; min-width:215px; max-width:280px; font-family:sans-serif; line-height:1.45; background:#fff; border-radius:10px;">
+            <div style="font-size:11px; color:${store.source.pinColor}; font-weight:800;">#${store.index} [${esc(store.source.label)}] · ${esc(store.dateFmt)}</div>
+            <div style="font-size:14px; font-weight:800; color:#0f172a; margin:2px 0;">${esc(store.name)}</div>
+            <div style="font-size:12px; color:#334155; margin-bottom:4px;">면적: <b>${esc(store.areaFmt)}</b></div>
+            <div style="font-size:11px; color:#64748b; margin-bottom:8px;">${esc(targetAddr)}</div>
+            ${targetAddr ? `<a href="https://map.naver.com/p/search/${encAddr}" target="_blank"
+              onclick="openNaverMap(event, '${escJs(targetAddr)}')"
+              style="display:inline-block; background:#03c75a; color:#fff; text-decoration:none; font-size:11px; font-weight:700; padding:5px 10px; border-radius:6px;">
+              네이버지도 앱으로 보기 ↗</a>` : ''}
+          </div>
+        `;
+
+        const infoWindow = new naver.maps.InfoWindow({ content: infoHtml, borderWidth: 1, borderColor: '#cbd5e1', backgroundColor: '#ffffff', anchorSize: new naver.maps.Size(10, 10) });
+        naver.maps.Event.addListener(marker, 'click', () => {
+          if (infoWindow.getMap()) infoWindow.close();
+          else { naverInfoWindows.forEach(iw => iw.close()); infoWindow.open(naverMap, marker); }
+        });
+
+        naverMarkers.push(marker);
+        naverInfoWindows.push(infoWindow);
+        markersByIndex[store.index] = { marker, infoWindow, pos };
+      });
+
+      $('mapPinSummary').textContent = `네이버지도에 표시된 매장: ${validCount}곳 (전체 ${visibleList.length}건 중)`;
+
+      setTimeout(() => {
+        naver.maps.Event.trigger(naverMap, 'resize');
+        if (validCount === 1) {
+          const single = Object.values(markersByIndex)[0];
+          naverMap.setCenter(single.pos);
+          naverMap.setZoom(16);
+          single.infoWindow.open(naverMap, single.marker);
+        } else if (validCount > 1) {
+          naverMap.fitBounds(bounds, { top: 45, right: 45, bottom: 45, left: 45 });
+        }
+      }, 120);
+    }
+
+    function renderStoreCards(visibleList) {
+      const crmAll = getCrmData();
+      const frag = document.createDocumentFragment();
+      const statuses = ['미방문', '명함전달', '상담중', '계약완료', '제외'];
+
+      visibleList.forEach(store => {
+        const crm = crmAll[store.storeKey] || { status: '미방문', memo: '' };
+        const isDone = crm.status === '계약완료' || crm.status === '제외';
+
+        const card = document.createElement('article');
+        card.className = `store-card ${store.isLarge ? 'hot-target' : ''} ${isDone ? 'status-done' : ''}`;
+        const areaTip = store.pyeong >= 30 ? '대형 매장 · 테이블오더 다량 설치/CCTV 핵심' : (store.pyeong >= 15 ? '중형 매장 · 테이블오더 전환율 최고 구간' : '');
+
+        card.innerHTML = `
+          <div class="store-top">
+            <div>
+              <div class="badge-row">
+                <span class="badge-num">${store.index}</span>
+                <span class="${store.source.badgeClass}">${esc(store.source.label)}</span>
+                ${store.isLarge ? `<span class="badge-hot">🔥 테이블오더 유망</span>` : ''}
+                ${store.coords ? `<button type="button" class="pin-focus-btn" onclick="focusStoreOnMap(${store.index})">📍 지도 위치</button>` : ''}
+              </div>
+              <div class="store-name">${esc(store.name)}</div>
+            </div>
+            <div class="perm-box">
+              <div class="perm-label">인허가일자</div>
+              <div class="perm-date">${esc(store.dateFmt)}</div>
+            </div>
+          </div>
+          <div class="area-row">
+            <div><span class="area-label">소재지면적</span><span class="area-val">${esc(store.areaFmt)}</span></div>
+            ${areaTip ? `<span class="area-tip">${areaTip}</span>` : ''}
+          </div>
+          <div class="addr-list">
+            ${addrRow('도로명', store.road)}
+            ${addrRow('지번', store.jibun)}
+          </div>
+          <div class="crm-box">
+            <div class="crm-status-row">
+              <span class="crm-label">영업진행:</span>
+              ${statuses.map(st => `<button type="button" class="crm-chip ${crm.status === st ? 'active' : ''}" data-st="${st}" onclick="updateStoreStatus(this, '${escJs(store.storeKey)}', '${st}')">${st}</button>`).join('')}
+            </div>
+            <input type="text" class="crm-memo-input" value="${esc(crm.memo)}" placeholder="현장 메모 입력 (자동 저장)" onchange="updateStoreMemo('${escJs(store.storeKey)}', this.value)" />
+          </div>
+        `;
+        frag.appendChild(card);
+      });
+      $('resultsContainer').appendChild(frag);
+    }
+
+    function updateStoreStatus(btnEl, storeKey, newStatus) {
+      saveCrmEntry(storeKey, { status: newStatus });
+      btnEl.parentElement.querySelectorAll('.crm-chip').forEach(c => c.classList.remove('active'));
+      btnEl.classList.add('active');
+      const card = btnEl.closest('.store-card');
+      if (card) card.classList.toggle('status-done', newStatus === '계약완료' || newStatus === '제외');
+    }
+
+    function updateStoreMemo(storeKey, memoText) { saveCrmEntry(storeKey, { memo: memoText }); }
+
+    function focusStoreOnMap(idx) {
+      const entry = markersByIndex[idx];
+      if (!entry || !naverMap) return;
+      if ($('mapCard').classList.contains('hidden')) {
+        $('mapCard').classList.remove('hidden');
+        $('toggleMapBtn').textContent = '🗺️ 네이버지도 접기';
+      }
+      $('mapCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => {
+        naver.maps.Event.trigger(naverMap, 'resize');
+        naverMap.setCenter(entry.pos);
+        naverMap.setZoom(17);
+        naverInfoWindows.forEach(iw => iw.close());
+        entry.infoWindow.open(naverMap, entry.marker);
+      }, 250);
+    }
+
+    function addrRow(label, addr) {
+      if (!addr) return `<div class="addr-empty">${label}: 등록된 주소 없음</div>`;
+      const enc = encodeURIComponent(addr);
+      return `
+        <a href="https://map.naver.com/p/search/${enc}" target="_blank" rel="noopener noreferrer"
+          onclick="openNaverMap(event, '${escJs(addr)}')" class="addr-link">
+          <div class="addr-left"><span class="addr-tag">${label}</span><span class="addr-text">${esc(addr)}</span></div>
+          <span class="nmap-badge">네이버지도 ↗</span>
+        </a>
+      `;
+    }
+
+    function openNaverMap(e, addr) {
+      if (!/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) return;
+      e.preventDefault();
+      const enc = encodeURIComponent(addr);
+      const t = Date.now();
+      window.location.href = `nmap://search?query=${enc}&appname=${encodeURIComponent(location.hostname || 'storefinder')}`;
+      setTimeout(() => { if (Date.now() - t < 2000 && !document.hidden) window.open(`https://map.naver.com/p/search/${enc}`, '_blank'); }, 1200);
+    }
+
+    function showMessage(icon, title, desc) {
+      $('messageIcon').textContent = icon;
+      $('messageTitle').textContent = title;
+      $('messageDesc').innerHTML = desc;
+      $('messageBox').classList.remove('hidden');
+    }
+
+    function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;'); }
+    function escJs(s) { return String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'"); }
+    function scrollToTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    function updateScrollTopBtn() {
+      const btn = $('scrollTopBtn');
+      if (btn) btn.classList.toggle('show', (window.scrollY || document.documentElement.scrollTop || 0) > 220);
+    }
+
+    window.addEventListener('scroll', updateScrollTopBtn, { passive: true });
+    init();
+  </script>
+</body>
+</html>
